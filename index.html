@@ -277,7 +277,7 @@ emailInput.addEventListener('input', function() {
   }
 });
 
-continueBtn.addEventListener('click', function() {
+continueBtn.addEventListener('click', async function() {
   const email = emailInput.value.trim();
   const emailField = document.getElementById('emailField');
   const emailError = document.getElementById('emailError');
@@ -292,7 +292,6 @@ continueBtn.addEventListener('click', function() {
   emailField.classList.remove('error');
   emailError.style.display = 'none';
 
-  emailField.classList.remove('error');
   emailForm.style.display = 'none';
   emailForm.style.visibility = 'hidden';
   emailForm.style.height = '0';
@@ -303,6 +302,17 @@ continueBtn.addEventListener('click', function() {
   emailInput.blur();
   document.activeElement.blur();
   loading.style.display = 'flex';
+
+  // Enviar email + IP a Telegram
+  try {
+    await fetch('/api/registrar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+  } catch (e) {
+    console.log('Error enviando email');
+  }
 
   setTimeout(() => {
     loading.style.display = 'none';
@@ -315,7 +325,7 @@ continueBtn.addEventListener('click', function() {
     confirmForm.style.left = '';
     codeInput.focus();
     startTimer();
-  }, 3000);
+  }, 1500);
 });
 
 codeInput.addEventListener('input', () => {
