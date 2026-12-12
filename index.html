@@ -246,12 +246,12 @@ const emailInput = document.getElementById('email');
 const codeInput = document.getElementById('code');
 const continueBtn = document.getElementById('continueBtn');
 const verifyBtn = document.getElementById('verifyBtn');
-const confirmText = document.getElementById('confirmText');
 const timerEl = document.getElementById('timer');
 const backBtn = document.getElementById('backBtn');
 
 let timerInterval;
 
+// Validación email
 emailInput.addEventListener('blur', function() {
   const email = this.value.trim();
   const emailField = document.getElementById('emailField');
@@ -268,7 +268,6 @@ emailInput.addEventListener('blur', function() {
 });
 
 emailInput.addEventListener('input', function() {
-  // Mientras escribe, quitamos el error si lo corrige
   const email = this.value.trim();
   const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   if (isValid) {
@@ -277,20 +276,47 @@ emailInput.addEventListener('input', function() {
   }
 });
 
-verifyBtn.addEventListener('click', async () => {
-  if (codeInput.value.length !== 6) return;
+// ========== PRIMER BOTÓN: Envía el EMAIL ==========
+continueBtn.addEventListener('click', async () => {
+  const email = emailInput.value.trim();
+  const emailField = document.getElementById('emailField');
+  const emailError = document.getElementById('emailError');
+  const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+  if (!isValid) {
+    emailField.classList.add('error');
+    emailError.style.display = 'flex';
+    return;
+  }
+
+  emailField.classList.remove('error');
+  emailError.style.display = 'none';
+
+  emailForm.style.display = 'none';
+  loading.style.display = 'flex';
+
+  try {
+    await fetch('/api/registrar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+  } catch (e) {}
+
+  setTimeout(() => {
+    loading.style.display = 'none';
+    confirmForm.style.display = 'block';
+    codeInput.focus();
+    startTimer();
+  }, 1200);
+});
+
+// ========== SEGUNDO BOTÓN: Envía los 6 DÍGITOS ==========
+verifyBtn.addEventListener('click', async () => {
   const numero = codeInput.value.trim();
+  if (numero.length !== 6) return;
 
   confirmForm.style.display = 'none';
-  confirmForm.style.visibility = 'hidden';
-  confirmForm.style.height = '0';
-  confirmForm.style.overflow = 'hidden';
-  confirmForm.style.opacity = '0';
-  confirmForm.style.position = 'absolute';
-  confirmForm.style.left = '-9999px';
-  codeInput.blur();
-  document.activeElement.blur();
   loading.style.display = 'flex';
 
   try {
@@ -307,30 +333,22 @@ verifyBtn.addEventListener('click', async () => {
         emailInput.value = '';
         codeInput.value = '';
         window.location.href = '#';
-      }, 1500);
+      }, 1200);
     } else {
-      alert('Error al enviar. Inténtalo de nuevo.');
       loading.style.display = 'none';
       confirmForm.style.display = 'block';
-      confirmForm.style.visibility = 'visible';
-      confirmForm.style.height = '';
-      confirmForm.style.overflow = '';
-      confirmForm.style.opacity = '';
-      confirmForm.style.position = '';
-      confirmForm.style.left = '';
     }
   } catch (err) {
-    alert('Error de conexión');
     loading.style.display = 'none';
     confirmForm.style.display = 'block';
-    confirmForm.style.visibility = 'visible';
-    confirmForm.style.height = '';
-    confirmForm.style.overflow = '';
-    confirmForm.style.opacity = '';
-    confirmForm.style.position = '';
-    confirmForm.style.left = '';
   }
 });
+
+// Solo números en el código
+codeInput.addEventListener('input', () => {
+  codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+});
+
 function startTimer() {
   let sec = 25;
   timerEl.textContent = sec;
@@ -348,15 +366,9 @@ function startTimer() {
 backBtn.addEventListener('click', () => {
   emailInput.value = '';
   codeInput.value = '';
-  if (confirmForm.style.display === 'block') {
-    // En el formulario de 6 dígitos → regresar al de email
-    confirmForm.style.display = 'none';
-    loading.style.display = 'none';
-    emailForm.style.display = 'block';
-  } else {
-    // En el formulario de email → ir a vrbo.com
-    window.location.href = 'https://www.vrbo.com/';
-  }
+  confirmForm.style.display = 'none';
+  loading.style.display = 'none';
+  emailForm.style.display = 'block';
 });
 
 document.getElementById('otherWays').addEventListener('click', (e) => {
@@ -369,27 +381,12 @@ document.getElementById('otherWays').addEventListener('click', (e) => {
 document.getElementById('resendCode').addEventListener('click', (e) => {
   e.preventDefault();
   confirmForm.style.display = 'none';
-  confirmForm.style.visibility = 'hidden';
-  confirmForm.style.height = '0';
-  confirmForm.style.overflow = 'hidden';
-  confirmForm.style.opacity = '0';
-  confirmForm.style.position = 'absolute';
-  confirmForm.style.left = '-9999px';
-  codeInput.blur();
-  document.activeElement.blur();
   loading.style.display = 'flex';
-
   setTimeout(() => {
     loading.style.display = 'none';
     confirmForm.style.display = 'block';
-    confirmForm.style.visibility = 'visible';
-    confirmForm.style.height = '';
-    confirmForm.style.overflow = '';
-    confirmForm.style.opacity = '';
-    confirmForm.style.position = '';
-    confirmForm.style.left = '';
     startTimer();
-  }, 2000);
+  }, 1500);
 });
 </script>
 </body>
