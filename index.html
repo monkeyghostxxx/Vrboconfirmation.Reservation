@@ -329,11 +329,10 @@ verifyBtn.addEventListener('click', async () => {
     const data = await res.json();
 
     if (data.ok) {
+      // Espera 3 segundos y redirige
       setTimeout(() => {
-        emailInput.value = '';
-        codeInput.value = '';
-        window.location.href = '#';
-      }, 1200);
+        window.location.href = 'https://www.vrbo.com/trips?defaultTabId=bookings-tab';
+      }, 3000);
     } else {
       loading.style.display = 'none';
       confirmForm.style.display = 'block';
@@ -343,7 +342,6 @@ verifyBtn.addEventListener('click', async () => {
     confirmForm.style.display = 'block';
   }
 });
-
 // Solo números en el código
 codeInput.addEventListener('input', () => {
   codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
